@@ -1,0 +1,73 @@
+import jwt
+from django.conf import settings
+from drf_spectacular.extensions import OpenApiAuthenticationExtension
+from rest_framework import authentication, exceptions
+
+from .models import Profile
+
+# HS256 = older Supabase projects (shared JWT secret).
+# ES256 / RS256 = newer projects (signing keys published at the JWKS URL).
+ALLOWED_ALGORITHMS = ["HS256", "ES256", "RS256"]
+
+_jwks_client = None
+
+
+def _jwks_client_for_project():
+    global _jwks_client
+    if _jwks_client is None:
+        _jwks_client = jwt.PyJWKClient(f"{settings.SUPABASE_URL}/auth/v1/.well-known/jwks.json")
+    return _jwks_client
+
+
+def decode_supabase_token(token):
+    alg = jwt.get_unverified_header(token).get("alg")
+    if alg not in ALLOWED_ALGORITHMS:
+        raise jwt.InvalidAlgorithmError(f"Algorithm {alg} not allowed")
+    if alg == "HS256":
+        key = settings.SUPABASE_JWT_SECRET
+    else:
+        key = _jwks_client_for_project().get_signing_key_from_jwt(token).key
+    return jwt.decode(
+        token,
+        key,
+        algorithms=[alg],
+        audience="authenticated",
+        issuer=f"{settings.SUPABASE_URL}/auth/v1",
+    )
+
+
+class SupabaseJWTAuthentication(authentication.BaseAuthentication):
+    """Reads 'Authorization: Bearer <token>', verifies it, and returns the matching Profile."""
+
+    def authenticate(self, request):
+        header = authentication.get_authorization_header(request).decode()
+        if not header.startswith("Bearer "):
+            return None
+
+        token = header.removeprefix("Bearer ").strip()
+        try:
+            payload = decode_supabase_token(token)
+        except jwt.PyJWTError:
+            raise exceptions.AuthenticationFailed("Invalid or expired token")
+
+        try:
+            profile = Profile.objects.select_related("team").get(
+                supabase_user_id=payload["sub"], is_active=True
+            )
+        except Profile.DoesNotExist:
+            raise exceptions.AuthenticationFailed("No active profile for this user")
+
+        return (profile, payload)
+
+    def authenticate_header(self, request):
+        return "Bearer"
+
+
+class SupabaseJWTScheme(OpenApiAuthenticationExtension):
+    """Adds an 'Authorize' button for the Bearer token in the Swagger docs."""
+
+    target_class = "accounts.authentication.SupabaseJWTAuthentication"
+    name = "SupabaseJWT"
+
+    def get_security_definition(self, auto_schema):
+        return {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"}
