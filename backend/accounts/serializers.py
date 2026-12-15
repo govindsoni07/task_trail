@@ -15,3 +15,11 @@ class MeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Profile
         fields = ["id", "full_name", "email", "role", "team"]
+
+
+class ProfileListSerializer(serializers.ModelSerializer):
+    team = TeamSummarySerializer(read_only=True)
+
+    class Meta:
+        model = Profile
+        fields = ["id", "full_name", "email", "role", "team", "supervisor", "is_active"]
