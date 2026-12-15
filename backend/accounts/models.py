@@ -43,3 +43,6 @@ class Profile(models.Model):
 
     def __str__(self):
         return f"{self.full_name} ({self.role})"
+    @property
+    def is_authenticated(self):
+        return True
