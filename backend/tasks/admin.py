@@ -6,6 +6,7 @@ from .models import ChecklistItem, Task, TaskDependency
 class ChecklistItemInline(admin.TabularInline):
     model = ChecklistItem
     extra = 1
+    fields = ("order", "text", "is_done", "done_by", "done_at")
 
 
 class TaskDependencyInline(admin.TabularInline):
@@ -18,7 +19,7 @@ class TaskDependencyInline(admin.TabularInline):
 
 @admin.register(Task)
 class TaskAdmin(admin.ModelAdmin):
-    list_display = ("title", "team", "assigned_to", "priority", "status", "deadline")
+    list_display = ("title", "team", "assigned_to", "reviewer", "priority", "status", "deadline")
     list_filter = ("status", "priority", "team")
     search_fields = ("title", "description")
     inlines = [ChecklistItemInline, TaskDependencyInline]

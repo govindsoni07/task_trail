@@ -69,3 +69,33 @@ def test_deleting_worker_keeps_task(team, worker):
     worker.delete()
     task.refresh_from_db()
     assert task.assigned_to is None
+
+
+def test_max_attempts_defaults_to_3_and_must_be_positive(team):
+    assert make_task(team).max_attempts == 3
+    with pytest.raises(IntegrityError), transaction.atomic():
+        make_task(team, "Bad", max_attempts=0)
+
+
+def test_long_status_fits(team):
+    task = make_task(team, status=Task.Status.SUPERVISOR_APPROVED)
+    task.refresh_from_db()
+    assert task.status == "supervisor_approved"
+    assert task.get_status_display() == "Awaiting final"
+
+
+def test_reviewer_defaults_to_workers_supervisor(team):
+    supervisor = Profile.objects.create(
+        supabase_user_id=uuid.uuid4(), full_name="Priya Sharma", email="priya@tasktrail.test",
+        role=Profile.Role.SUPERVISOR, team=team,
+    )
+    worker = Profile.objects.create(
+        supabase_user_id=uuid.uuid4(), full_name="Neha Singh", email="neha@tasktrail.test",
+        role=Profile.Role.WORKER, team=team, supervisor=supervisor,
+    )
+    assert make_task(team, assigned_to=worker).reviewer == supervisor
+    other = Profile.objects.create(
+        supabase_user_id=uuid.uuid4(), full_name="Ravi Kumar", email="ravi@tasktrail.test",
+        role=Profile.Role.SUPERVISOR, team=team,
+    )
+    assert make_task(team, "Kept", assigned_to=worker, reviewer=other).reviewer == other
