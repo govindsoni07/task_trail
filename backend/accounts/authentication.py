@@ -1,3 +1,5 @@
+import logging
+
 import jwt
 from django.conf import settings
 from drf_spectacular.extensions import OpenApiAuthenticationExtension
@@ -5,9 +7,15 @@ from rest_framework import authentication, exceptions
 
 from .models import Profile
 
+logger = logging.getLogger(__name__)
+
 # HS256 = older Supabase projects (shared JWT secret).
 # ES256 / RS256 = newer projects (signing keys published at the JWKS URL).
 ALLOWED_ALGORITHMS = ["HS256", "ES256", "RS256"]
+
+# Allow for this machine's clock being a little behind Supabase's. Without it, a token used
+# right after login counts as "not valid yet" and the user sees "Account not set up".
+CLOCK_LEEWAY_SECONDS = 30
 
 _jwks_client = None
 
@@ -33,6 +41,7 @@ def decode_supabase_token(token):
         algorithms=[alg],
         audience="authenticated",
         issuer=f"{settings.SUPABASE_URL}/auth/v1",
+        leeway=CLOCK_LEEWAY_SECONDS,
     )
 
 
@@ -47,7 +56,8 @@ class SupabaseJWTAuthentication(authentication.BaseAuthentication):
         token = header.removeprefix("Bearer ").strip()
         try:
             payload = decode_supabase_token(token)
-        except jwt.PyJWTError:
+        except jwt.PyJWTError as error:
+            logger.warning("Login token rejected: %s", error)
             raise exceptions.AuthenticationFailed("Invalid or expired token")
 
         try:

@@ -35,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
-    queryClient.removeQueries({ queryKey: ["me"] });
+    queryClient.clear(); // so the next person to log in here never sees the last person's tasks
   }, [queryClient]);
 
   const value = useMemo(
