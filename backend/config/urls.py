@@ -8,6 +8,7 @@ urlpatterns = [
     path("api/health/", lambda r: JsonResponse({"status": "ok"})),
     path("api/", include("accounts.urls")),
     path("api/", include("tasks.urls")),
+    path("api/", include("proofs.urls")),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema")),
 ]
