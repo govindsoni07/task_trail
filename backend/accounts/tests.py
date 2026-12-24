@@ -13,13 +13,13 @@ SUPABASE_URL = "https://test-project.supabase.co"
 JWT_SECRET = "test-secret-that-is-long-enough-for-hs256"
 
 
-def make_token(sub, secret=JWT_SECRET, expires_in=3600):
+def make_token(sub, secret=JWT_SECRET, expires_in=3600, issued_in=0):
     now = int(time.time())
     payload = {
         "sub": str(sub),
         "aud": "authenticated",
         "iss": f"{SUPABASE_URL}/auth/v1",
-        "iat": now,
+        "iat": now + issued_in,
         "exp": now + expires_in,
         "role": "authenticated",
     }
@@ -68,8 +68,13 @@ def test_me_with_wrong_secret_is_401(client, manager):
 
 
 def test_me_with_expired_token_is_401(client, manager):
-    token = make_token(manager.supabase_user_id, expires_in=-10)
+    token = make_token(manager.supabase_user_id, expires_in=-60)
     assert client.get("/api/me/", HTTP_AUTHORIZATION=f"Bearer {token}").status_code == 401
+
+
+def test_me_right_after_login_when_our_clock_is_behind(client, manager):
+    token = make_token(manager.supabase_user_id, issued_in=5)
+    assert client.get("/api/me/", HTTP_AUTHORIZATION=f"Bearer {token}").status_code == 200
 
 
 def test_me_for_unknown_user_is_401(client, db):

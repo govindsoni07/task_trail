@@ -5,6 +5,10 @@ import DashboardPage from "@/pages/DashboardPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import LoginPage from "@/pages/LoginPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
+import NewTaskPage from "@/pages/tasks/NewTaskPage";
+import TaskDetailPage from "@/pages/tasks/TaskDetailPage";
+import TasksPage from "@/pages/tasks/TasksPage";
+import WorkerTasksPage from "@/pages/tasks/WorkerTasksPage";
 
 export default function App() {
   return (
@@ -18,7 +22,11 @@ export default function App() {
         <Route path="/admin" element={<RequireAuth roles={["admin"]}><DashboardPage title="Admin" /></RequireAuth>} />
         <Route path="/manager" element={<RequireAuth roles={["manager"]}><DashboardPage title="Manager dashboard" /></RequireAuth>} />
         <Route path="/supervisor" element={<RequireAuth roles={["supervisor"]}><DashboardPage title="Review queue" /></RequireAuth>} />
-        <Route path="/worker" element={<RequireAuth roles={["worker"]}><DashboardPage title="My tasks" /></RequireAuth>} />
+        <Route path="/worker" element={<RequireAuth roles={["worker"]}><WorkerTasksPage /></RequireAuth>} />
+
+        <Route path="/tasks" element={<RequireAuth roles={["admin", "manager", "supervisor"]}><TasksPage /></RequireAuth>} />
+        <Route path="/tasks/new" element={<RequireAuth roles={["admin", "manager"]}><NewTaskPage /></RequireAuth>} />
+        <Route path="/tasks/:id" element={<RequireAuth><TaskDetailPage /></RequireAuth>} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
