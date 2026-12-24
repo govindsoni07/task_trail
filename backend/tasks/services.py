@@ -110,11 +110,18 @@ def start_task(task):
     return task
 
 
-def submit_task(task):
-    """Worker submits proof: the task goes to the supervisor for review."""
+def ensure_can_submit(task):
+    """Raise ValidationError unless the worker can hand the task in now."""
     ensure_unlocked(task)
     if task.status not in (Status.OPEN, Status.IN_PROGRESS, Status.REJECTED):
         raise ValidationError(f"A task that is {task.get_status_display().lower()} can't be submitted.")
+    if task.checklist.filter(is_done=False).exists():
+        raise ValidationError("Finish the checklist before you submit.")
+
+
+def submit_task(task):
+    """Worker submits proof: the task goes to the supervisor for review."""
+    ensure_can_submit(task)
     task.status = Status.SUBMITTED
     task.save(update_fields=["status", "updated_at"])
     return task

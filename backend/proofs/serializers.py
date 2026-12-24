@@ -1,0 +1,56 @@
+import math
+
+from rest_framework import serializers
+
+from tasks.serializers import PersonSerializer
+
+from .models import Photo, Submission
+
+MAX_PHOTOS = 5
+MAX_PHOTO_MB = 5
+
+
+class PhotoSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Photo
+        fields = ["id", "captured_at", "gps_lat", "gps_lng", "gps_accuracy_m", "device_info"]
+
+
+class SubmissionSerializer(serializers.ModelSerializer):
+    submitted_by = PersonSerializer(read_only=True)
+    photos = PhotoSerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Submission
+        fields = ["id", "attempt_no", "status", "remarks", "submitted_at", "client_uuid", "submitted_by", "photos"]
+
+
+class PhotoUploadSerializer(PhotoSerializer):
+    image = serializers.ImageField(help_text=f"JPEG, up to {MAX_PHOTO_MB} MB.")
+
+    class Meta(PhotoSerializer.Meta):
+        fields = ["image", "captured_at", "gps_lat", "gps_lng", "gps_accuracy_m", "device_info"]
+
+    def validate_image(self, file):
+        if file.size > MAX_PHOTO_MB * 1024 * 1024:
+            raise serializers.ValidationError(f"Each photo can be up to {MAX_PHOTO_MB} MB.")
+        if file.image.format != "JPEG":
+            raise serializers.ValidationError("Photos must be JPEG.")
+        file.seek(0)  # checking the image moved the read position
+        return file
+
+    def validate(self, data):
+        # Comparing this way round also refuses "nan", which is never between two numbers.
+        if not (-90 <= data["gps_lat"] <= 90 and -180 <= data["gps_lng"] <= 180):
+            raise serializers.ValidationError("The GPS location isn't valid.")
+        if not 0 <= data["gps_accuracy_m"] < math.inf:
+            raise serializers.ValidationError("The GPS accuracy isn't valid.")
+        return data
+
+
+class SubmitProofSerializer(serializers.Serializer):
+    """Sent as multipart/form-data, with fields named photos[0]image, photos[0]captured_at and so on."""
+
+    client_uuid = serializers.UUIDField()
+    remarks = serializers.CharField(required=False, allow_blank=True, default="", max_length=2000)
+    photos = PhotoUploadSerializer(many=True, allow_empty=False, max_length=MAX_PHOTOS)
