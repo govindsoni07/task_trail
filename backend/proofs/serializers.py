@@ -11,9 +11,17 @@ MAX_PHOTO_MB = 5
 
 
 class PhotoSerializer(serializers.ModelSerializer):
+    # The view passes in "photo_links", so one request to Supabase covers every photo.
+    url = serializers.SerializerMethodField(
+        help_text="Private link to the photo, works for 1 hour. Null if the photo can't be loaded right now."
+    )
+
     class Meta:
         model = Photo
-        fields = ["id", "captured_at", "gps_lat", "gps_lng", "gps_accuracy_m", "device_info"]
+        fields = ["id", "url", "captured_at", "gps_lat", "gps_lng", "gps_accuracy_m", "device_info"]
+
+    def get_url(self, photo) -> str | None:
+        return self.context["photo_links"].get(photo.storage_path)
 
 
 class SubmissionSerializer(serializers.ModelSerializer):

@@ -7,7 +7,7 @@ from PIL import Image
 from rest_framework.test import APIClient
 
 from accounts.models import Organization, Profile, Team
-from proofs import services
+from proofs import services, views
 from proofs.models import Photo, Submission
 from proofs.storage import StorageUnavailable
 from tasks.models import ChecklistItem, Task
@@ -22,6 +22,7 @@ def bucket(monkeypatch):
     """Stands in for Supabase Storage: {path: bytes}."""
     files = {}
     monkeypatch.setattr(services, "upload_photo", files.__setitem__)
+    monkeypatch.setattr(views, "photo_links", lambda paths: {p: f"https://links.test/{p}" for p in paths if p in files})
     return files
 
 
@@ -244,6 +245,32 @@ def test_who_can_see_the_attempts(people, task, bucket, who, expected):
     assert response.status_code == expected
     if expected == 200:
         assert [row["attempt_no"] for row in response.json()] == [1]
+
+
+def test_each_photo_has_a_link(people, task, bucket):
+    data = form(photos=2)
+    sent = send(people["worker"], task, data).json()
+    folder = f"https://links.test/tasks/{task.pk}/{data['client_uuid']}"
+    assert [photo["url"] for photo in sent["photos"]] == [f"{folder}/1.jpg", f"{folder}/2.jpg"]
+    assert client(people["sup"]).get(f"/api/tasks/{task.pk}/submissions/").json() == [sent]
+
+
+def test_attempts_still_load_when_photos_cannot_be_linked(people, task, bucket):
+    send(people["worker"], task, form())
+    bucket.clear()
+    [attempt] = client(people["sup"]).get(f"/api/tasks/{task.pk}/submissions/").json()
+    assert (attempt["remarks"], attempt["photos"][0]["url"]) == ("Tested at 6 bar.", None)
+
+
+def test_photos_of_every_attempt_are_linked_together(people, task, bucket, monkeypatch, django_assert_num_queries):
+    for _ in range(2):
+        send(people["worker"], task, form(photos=2))
+        Task.objects.filter(pk=task.pk).update(status=Status.REJECTED)
+    asked = []
+    monkeypatch.setattr(views, "photo_links", lambda paths: asked.append(paths) or {})
+    with django_assert_num_queries(3):  # the task, its attempts, their photos
+        client(people["worker"]).get(f"/api/tasks/{task.pk}/submissions/")
+    assert [len(paths) for paths in asked] == [4]
 
 
 def test_login_is_required(task):
