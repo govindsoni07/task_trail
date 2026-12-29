@@ -11,7 +11,7 @@ from tasks.scoping import visible_tasks
 from .models import Submission
 from .serializers import SubmissionSerializer, SubmitProofSerializer
 from .services import submit_proof
-from .storage import StorageUnavailable
+from .storage import StorageUnavailable, photo_links
 
 
 class PhotoStorageDown(APIException):
@@ -30,6 +30,13 @@ class SubmissionListView(generics.ListAPIView):
         if getattr(self, "swagger_fake_view", False):  # Swagger docs generation, no real user
             return Submission.objects.none()
         return self._task().submissions.select_related("submitted_by").prefetch_related("photos")
+
+    def list(self, request, *args, **kwargs):
+        return Response(self._to_json(self.get_queryset()))
+
+    def _to_json(self, submissions):
+        paths = [photo.storage_path for submission in submissions for photo in submission.photos.all()]
+        return SubmissionSerializer(submissions, many=True, context={"photo_links": photo_links(paths)}).data
 
     def _task(self):
         return get_object_or_404(visible_tasks(self.request.user), pk=self.kwargs["task_id"])
@@ -52,4 +59,4 @@ class SubmissionListView(generics.ListAPIView):
             raise ValidationError(error.messages) from error
         except StorageUnavailable as error:
             raise PhotoStorageDown from error
-        return Response(SubmissionSerializer(submission).data, status=201 if created else 200)
+        return Response(self._to_json([submission])[0], status=201 if created else 200)
