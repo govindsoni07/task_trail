@@ -1,13 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import { Camera, Check, ChevronLeft, Lock, Send } from "lucide-react";
+import { Camera, Check, ChevronLeft, Images, Lock, Send } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthContext";
 import { AppShell } from "@/components/AppShell";
 import { Card, Deadline, Notice, PriorityTag, StatusBadge } from "@/components/tasks/TaskBits";
 import { buttonVariants } from "@/components/ui/button";
-import { apiErrors, canWorkOn, type ChecklistItem, getTask, type Task, tickItem, waitingOn } from "@/lib/tasks";
+import { apiErrors, canWorkOn, type ChecklistItem, getTask, hasProof, type Task, tickItem, waitingOn } from "@/lib/tasks";
 import { cn } from "@/lib/utils";
 
 export default function TaskDetailPage() {
@@ -87,6 +87,11 @@ function TaskDetail({ task }: { task: Task }) {
           )}
           <Checklist task={task} canTick={canTick} />
           {canTick && <CaptureLink task={task} />}
+          {me?.role !== "worker" && hasProof(task.status) && (
+            <Link to={`/tasks/${task.id}/review`} className={cn(buttonVariants({ size: "lg" }), "h-12 text-base")}>
+              <Images /> {task.status === "submitted" ? "Review proof" : "View proof"}
+            </Link>
+          )}
         </div>
         <div className="flex flex-col gap-5">
           <Card title="Details">

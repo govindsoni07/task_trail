@@ -119,6 +119,11 @@ export function canWorkOn(status: Status): boolean {
   return status === "open" || status === "in_progress" || status === "rejected";
 }
 
+/** The worker has handed in proof at least once in these states. */
+export function hasProof(status: Status): boolean {
+  return ["submitted", "supervisor_approved", "approved", "rejected", "escalated"].includes(status);
+}
+
 /** Names of the tasks a locked task is still waiting for. */
 export function waitingOn(task: Pick<TaskRow, "prerequisites">): TaskLink[] {
   return task.prerequisites.filter((p) => p.status !== "approved");
