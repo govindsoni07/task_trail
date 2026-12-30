@@ -17,6 +17,7 @@ export type Submission = {
   submitted_by: Person | null;
   photos: {
     id: number;
+    url:string | null;
     captured_at: string;
     gps_lat: number;
     gps_lng: number;
@@ -44,5 +45,7 @@ export function toProofForm({ clientUuid, remarks, photos }: Proof): FormData {
   return form;
 }
 
+export const listSubmissions = (taskId: string) =>
+  api.get<Submission[]>(`/tasks/${taskId}/submissions/`).then((r) => r.data);
 export const submitProof = (taskId: number, proof: Proof) =>
   api.post<Submission>(`/tasks/${taskId}/submissions/`, toProofForm(proof)).then((r) => r.data);
