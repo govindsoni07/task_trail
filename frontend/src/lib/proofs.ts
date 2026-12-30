@@ -17,7 +17,7 @@ export type Submission = {
   submitted_by: Person | null;
   photos: {
     id: number;
-    url: string | null; // works for an hour, null when the storage is down
+    url:string | null;
     captured_at: string;
     gps_lat: number;
     gps_lng: number;
