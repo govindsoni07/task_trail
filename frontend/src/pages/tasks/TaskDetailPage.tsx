@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import { Check, ChevronLeft, Lock } from "lucide-react";
+import { Camera, Check, ChevronLeft, Lock, Send } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthContext";
 import { AppShell } from "@/components/AppShell";
 import { Card, Deadline, Notice, PriorityTag, StatusBadge } from "@/components/tasks/TaskBits";
+import { buttonVariants } from "@/components/ui/button";
 import { apiErrors, canWorkOn, type ChecklistItem, getTask, type Task, tickItem, waitingOn } from "@/lib/tasks";
 import { cn } from "@/lib/utils";
 
@@ -42,7 +43,8 @@ export default function TaskDetailPage() {
 function TaskDetail({ task }: { task: Task }) {
   const { me } = useAuth();
   const waiting = waitingOn(task);
-  const canTick = me?.id === task.assigned_to?.id && canWorkOn(task.status);
+  const isMine = me?.id === task.assigned_to?.id;
+  const canTick = isMine && canWorkOn(task.status);
   const details: [string, string][] = [
     ["Assigned to", task.assigned_to?.full_name ?? "Unassigned"],
     ["Supervisor", task.reviewer?.full_name ?? "None"],
@@ -69,6 +71,13 @@ function TaskDetail({ task }: { task: Task }) {
         </p>
       )}
 
+      {isMine && task.status === "submitted" && (
+        <p className="flex items-start gap-3 rounded-xl bg-status-review/15 p-4 text-sm">
+          <Send className="mt-0.5 size-4 shrink-0" />
+          Your proof was sent. {task.reviewer?.full_name ?? "Your manager"} will review it.
+        </p>
+      )}
+
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
           {task.description && (
@@ -77,6 +86,7 @@ function TaskDetail({ task }: { task: Task }) {
             </Card>
           )}
           <Checklist task={task} canTick={canTick} />
+          {canTick && <CaptureLink task={task} />}
         </div>
         <div className="flex flex-col gap-5">
           <Card title="Details">
@@ -119,6 +129,17 @@ function TaskDetail({ task }: { task: Task }) {
         </div>
       </div>
     </>
+  );
+}
+
+function CaptureLink({ task }: { task: Task }) {
+  if (task.checklist_done < task.checklist_total) {
+    return <p className="text-center text-sm text-muted-foreground">Finish the checklist to capture proof.</p>;
+  }
+  return (
+    <Link to={`/tasks/${task.id}/proof`} className={cn(buttonVariants({ size: "lg" }), "h-12 text-base")}>
+      <Camera /> {task.status === "rejected" ? "Retake proof" : "Capture proof"}
+    </Link>
   );
 }
 

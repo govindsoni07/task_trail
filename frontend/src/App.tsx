@@ -6,6 +6,7 @@ import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import LoginPage from "@/pages/LoginPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import NewTaskPage from "@/pages/tasks/NewTaskPage";
+import ProofPage from "@/pages/tasks/ProofPage";
 import TaskDetailPage from "@/pages/tasks/TaskDetailPage";
 import TasksPage from "@/pages/tasks/TasksPage";
 import WorkerTasksPage from "@/pages/tasks/WorkerTasksPage";
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="/tasks" element={<RequireAuth roles={["admin", "manager", "supervisor"]}><TasksPage /></RequireAuth>} />
         <Route path="/tasks/new" element={<RequireAuth roles={["admin", "manager"]}><NewTaskPage /></RequireAuth>} />
         <Route path="/tasks/:id" element={<RequireAuth><TaskDetailPage /></RequireAuth>} />
+        <Route path="/tasks/:id/proof" element={<RequireAuth roles={["worker"]}><ProofPage /></RequireAuth>} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
