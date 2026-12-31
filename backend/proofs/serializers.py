@@ -2,6 +2,7 @@ import math
 
 from rest_framework import serializers
 
+from reviews.serializers import ReviewSerializer
 from tasks.serializers import PersonSerializer
 
 from .models import Photo, Submission
@@ -27,10 +28,21 @@ class PhotoSerializer(serializers.ModelSerializer):
 class SubmissionSerializer(serializers.ModelSerializer):
     submitted_by = PersonSerializer(read_only=True)
     photos = PhotoSerializer(many=True, read_only=True)
+    reviews = ReviewSerializer(many=True, read_only=True)
 
     class Meta:
         model = Submission
-        fields = ["id", "attempt_no", "status", "remarks", "submitted_at", "client_uuid", "submitted_by", "photos"]
+        fields = [
+            "id",
+            "attempt_no",
+            "status",
+            "remarks",
+            "submitted_at",
+            "client_uuid",
+            "submitted_by",
+            "photos",
+            "reviews",
+        ]
 
 
 class PhotoUploadSerializer(PhotoSerializer):

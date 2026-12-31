@@ -29,7 +29,8 @@ class SubmissionListView(generics.ListAPIView):
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):  # Swagger docs generation, no real user
             return Submission.objects.none()
-        return self._task().submissions.select_related("submitted_by").prefetch_related("photos")
+        submissions = self._task().submissions.select_related("submitted_by")
+        return submissions.prefetch_related("photos", "reviews__reviewer")
 
     def list(self, request, *args, **kwargs):
         return Response(self._to_json(self.get_queryset()))
