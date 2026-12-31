@@ -7,6 +7,18 @@ export const MAX_PHOTOS = 5; // the API's limit
 /** A photo on this phone that hasn't been sent yet. `url` is only for showing it on screen. */
 export type ProofPhoto = Stamp & { blob: Blob; url: string };
 
+export const MAX_REASON = 280; // the API's limit
+
+export type Decision = "approved" | "rejected";
+export type Review = {
+  id: number;
+  stage: "supervisor" | "manager";
+  decision: Decision;
+  reason: string;
+  reviewer: Person | null;
+  created_at: string;
+};
+
 export type Submission = {
   id: number;
   attempt_no: number;
@@ -24,6 +36,7 @@ export type Submission = {
     gps_accuracy_m: number;
     device_info: string;
   }[];
+  reviews: Review[]; // the supervisor's decision first, then the manager's
 };
 
 /** `clientUuid` stays the same when the same proof is sent again, so the API never saves it twice. */
@@ -49,3 +62,5 @@ export const listSubmissions = (taskId: string) =>
   api.get<Submission[]>(`/tasks/${taskId}/submissions/`).then((r) => r.data);
 export const submitProof = (taskId: number, proof: Proof) =>
   api.post<Submission>(`/tasks/${taskId}/submissions/`, toProofForm(proof)).then((r) => r.data);
+export const reviewSubmission = (submissionId: number, decision: Decision, reason: string) =>
+  api.post<Review>(`/submissions/${submissionId}/review/`, { decision, reason }).then((r) => r.data);

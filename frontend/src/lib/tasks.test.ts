@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 // The real client needs Supabase keys, which CI doesn't have. These helpers don't use it.
 vi.mock("./api", () => ({ api: {} }));
 
-import { apiErrors, canWorkOn, STATUS_TABS, toSearchParams, waitingOn } from "./tasks";
+import { apiErrors, canReview, canWorkOn, STATUS_TABS, toSearchParams, waitingOn } from "./tasks";
 
 function errorWith(data: unknown) {
   return new AxiosError("bad", "400", undefined, undefined, { status: 400, data } as AxiosResponse);
@@ -23,6 +23,25 @@ describe("STATUS_TABS", () => {
     expect([...all].sort()).toEqual(
       ["approved", "escalated", "in_progress", "locked", "open", "rejected", "submitted", "supervisor_approved"],
     );
+  });
+});
+
+describe("canReview", () => {
+  const priya = { id: 3, full_name: "Priya Sharma" };
+  const supervisor = { id: 3, role: "supervisor" };
+  const manager = { id: 2, role: "manager" };
+
+  it("is the task's supervisor first, then the manager", () => {
+    expect(canReview({ status: "submitted", reviewer: priya }, supervisor)).toBe(true);
+    expect(canReview({ status: "submitted", reviewer: priya }, manager)).toBe(false);
+    expect(canReview({ status: "supervisor_approved", reviewer: priya }, supervisor)).toBe(false);
+    expect(canReview({ status: "supervisor_approved", reviewer: priya }, manager)).toBe(true);
+  });
+
+  it("leaves out other supervisors, workers and admins", () => {
+    expect(canReview({ status: "submitted", reviewer: priya }, { id: 4, role: "supervisor" })).toBe(false);
+    expect(canReview({ status: "submitted", reviewer: priya }, { id: 5, role: "worker" })).toBe(false);
+    expect(canReview({ status: "supervisor_approved", reviewer: priya }, { id: 1, role: "admin" })).toBe(false);
   });
 });
 

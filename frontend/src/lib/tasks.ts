@@ -126,6 +126,12 @@ export function hasProof(status: Status): boolean {
   return ["submitted", "supervisor_approved", "approved", "rejected", "escalated"].includes(status);
 }
 
+/** It's this person's turn to approve or reject: the task's supervisor first, then a manager. */
+export function canReview(task: Pick<Task, "status" | "reviewer">, me: { id: number; role: string }): boolean {
+  if (me.role === "manager") return task.status === "supervisor_approved";
+  return me.role === "supervisor" && task.status === "submitted" && (task.reviewer?.id ?? me.id) === me.id;
+}
+
 /** Names of the tasks a locked task is still waiting for. */
 export function waitingOn(task: Pick<TaskRow, "prerequisites">): TaskLink[] {
   return task.prerequisites.filter((p) => p.status !== "approved");
