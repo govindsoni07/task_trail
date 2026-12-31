@@ -268,7 +268,7 @@ def test_photos_of_every_attempt_are_linked_together(people, task, bucket, monke
         Task.objects.filter(pk=task.pk).update(status=Status.REJECTED)
     asked = []
     monkeypatch.setattr(views, "photo_links", lambda paths: asked.append(paths) or {})
-    with django_assert_num_queries(3):  # the task, its attempts, their photos
+    with django_assert_num_queries(4):  # the task, its attempts, their photos and reviews
         client(people["worker"]).get(f"/api/tasks/{task.pk}/submissions/")
     assert [len(paths) for paths in asked] == [4]
 
