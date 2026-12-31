@@ -1,4 +1,4 @@
-import { ClipboardList, LayoutDashboard, LogOut, Moon, ShieldCheck, Sun } from "lucide-react";
+import { ClipboardList, LayoutDashboard, LogOut, Moon, ShieldCheck, Sun, UserRound } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 
@@ -30,12 +30,14 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
   const navigate = useNavigate();
   if (!me) return null;
 
+  const profile = { to: "/profile", label: "Profile", icon: UserRound };
   const nav =
     me.role === "worker"
-      ? [{ to: "/worker", label: "Tasks", icon: ClipboardList }]
+      ? [{ to: "/worker", label: "Tasks", icon: ClipboardList }, profile]
       : [
           { to: homeFor(me.role), label: me.role === "supervisor" ? "Review queue" : "Dashboard", icon: LayoutDashboard },
           { to: "/tasks", label: "Tasks", icon: ClipboardList },
+          profile,
         ];
 
   async function handleLogout() {
