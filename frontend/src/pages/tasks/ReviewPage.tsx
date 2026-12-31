@@ -2,13 +2,16 @@ import { useQuery } from "@tanstack/react-query";
 import { Check, ChevronLeft, Minus } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 
+import { useAuth } from "@/auth/AuthContext";
 import { AppShell } from "@/components/AppShell";
 import { Avatar } from "@/components/Avatar";
 import { ProofPhotos } from "@/components/proof/ProofPhotos";
+import { ReviewActions } from "@/components/proof/ReviewActions";
+import { ReviewResult } from "@/components/proof/ReviewResult";
 import { Card, Notice, PriorityTag, StatusBadge } from "@/components/tasks/TaskBits";
 import { formatStampTime } from "@/lib/camera";
 import { listSubmissions, type Submission } from "@/lib/proofs";
-import { getTask, type Task } from "@/lib/tasks";
+import { canReview, getTask, type Task } from "@/lib/tasks";
 
 /** The proof of a task's latest attempt, for the people who review it. */
 export default function ReviewPage() {
@@ -55,6 +58,7 @@ export default function ReviewPage() {
 type ReviewProps = { task: Task; submission: Submission; onReload: () => void };
 
 function Review({ task, submission, onReload }: ReviewProps) {
+  const { me } = useAuth();
   const worker = submission.submitted_by?.full_name ?? "Unknown worker";
   const details: [string, string][] = [
     ["Submitted", formatStampTime(new Date(submission.submitted_at))],
@@ -108,6 +112,10 @@ function Review({ task, submission, onReload }: ReviewProps) {
               <p className="wrap-anywhere whitespace-pre-line">{submission.remarks || "None"}</p>
             </div>
           </Card>
+          {submission.reviews.map((review) => (
+            <ReviewResult key={review.id} review={review} />
+          ))}
+          {me && canReview(task, me) && <ReviewActions task={task} submission={submission} />}
         </div>
       </div>
     </>
