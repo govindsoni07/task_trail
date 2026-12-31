@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import OuterRef, Subquery
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import extend_schema, extend_schema_view
@@ -10,6 +11,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from accounts.permissions import IsAdmin, IsManager, IsStaff
+from proofs.models import Submission
 
 from .filters import TaskFilter
 from .models import Task
@@ -64,8 +66,13 @@ class TaskViewSet(
     def get_queryset(self):
         if getattr(self, "swagger_fake_view", False):  # Swagger docs generation, no real user
             return Task.objects.none()
+        latest = Submission.objects.filter(task=OuterRef("pk")).order_by("-attempt_no")
         return (
             visible_tasks(self.request.user)
+            .annotate(
+                attempt_no=Subquery(latest.values("attempt_no")[:1]),
+                submitted_at=Subquery(latest.values("submitted_at")[:1]),
+            )
             .select_related("team", "assigned_to", "reviewer", "created_by")
             .prefetch_related("prerequisites", "checklist__done_by")
         )

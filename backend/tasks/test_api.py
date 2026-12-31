@@ -6,6 +6,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from accounts.models import Organization, Profile, Team
+from proofs.models import Submission
 from tasks.models import ChecklistItem, Task
 from tasks.services import add_dependency, approve_task
 
@@ -131,6 +132,15 @@ def test_list_is_paginated(people):
     body = client(people["manager"]).get("/api/tasks/").json()
     assert (body["count"], len(body["results"])) == (25, 20)
     assert len(client(people["manager"]).get("/api/tasks/?page=2").json()["results"]) == 5
+
+
+def test_list_shows_the_latest_attempt(people, tasks):
+    for number in (1, 2):
+        latest = Submission.objects.create(task=tasks["t1"], attempt_no=number, client_uuid=uuid.uuid4())
+    rows = client(people["manager"]).get("/api/tasks/").json()["results"]
+    seen = {row["title"]: (row["attempt_no"], row["submitted_at"]) for row in rows}
+    sent_at = latest.submitted_at.isoformat().replace("+00:00", "Z")
+    assert seen == {"Inspect pump": (2, sent_at), "Clean filter": (None, None)}
 
 
 def test_list_does_not_query_per_task(people, django_assert_max_num_queries):
