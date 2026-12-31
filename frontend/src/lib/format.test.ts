@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDeadline, initials, toLocalInput } from "./format";
+import { formatDeadline, formatWaiting, initials, toLocalInput } from "./format";
 
 describe("initials", () => {
   it("uses the first and last name", () => {
@@ -29,5 +29,15 @@ describe("formatDeadline", () => {
 describe("toLocalInput", () => {
   it("keeps the local time instead of switching to UTC", () => {
     expect(toLocalInput(new Date(2026, 11, 23, 17, 30))).toBe("2026-12-23T17:30");
+  });
+});
+
+describe("formatWaiting", () => {
+  it("uses the two largest units", () => {
+    const now = new Date("2026-12-31T12:00:00Z");
+    expect(formatWaiting("2026-12-31T11:48:00Z", now)).toBe("12m");
+    expect(formatWaiting("2026-12-31T08:08:00Z", now)).toBe("3h 52m");
+    expect(formatWaiting("2026-12-29T08:00:00Z", now)).toBe("2d 4h");
+    expect(formatWaiting("2026-12-31T12:00:05Z", now)).toBe("0m"); // the phone's clock can be a little behind
   });
 });

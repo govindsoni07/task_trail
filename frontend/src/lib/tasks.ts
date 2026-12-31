@@ -28,6 +28,8 @@ export type TaskRow = {
   prerequisites: TaskLink[];
   checklist_total: number;
   checklist_done: number;
+  attempt_no: number | null; // null until the worker sends proof
+  submitted_at: string | null;
 };
 
 export type ChecklistItem = {

@@ -8,6 +8,7 @@ import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import NewTaskPage from "@/pages/tasks/NewTaskPage";
 import ProofPage from "@/pages/tasks/ProofPage";
 import ReviewPage from "@/pages/tasks/ReviewPage";
+import ReviewQueuePage from "@/pages/tasks/ReviewQueuePage";
 import TaskDetailPage from "@/pages/tasks/TaskDetailPage";
 import TasksPage from "@/pages/tasks/TasksPage";
 import WorkerTasksPage from "@/pages/tasks/WorkerTasksPage";
@@ -23,7 +24,7 @@ export default function App() {
         <Route path="/" element={<RequireAuth><RoleRedirect /></RequireAuth>} />
         <Route path="/admin" element={<RequireAuth roles={["admin"]}><DashboardPage title="Admin" /></RequireAuth>} />
         <Route path="/manager" element={<RequireAuth roles={["manager"]}><DashboardPage title="Manager dashboard" /></RequireAuth>} />
-        <Route path="/supervisor" element={<RequireAuth roles={["supervisor"]}><DashboardPage title="Review queue" /></RequireAuth>} />
+        <Route path="/supervisor" element={<RequireAuth roles={["supervisor"]}><ReviewQueuePage /></RequireAuth>} />
         <Route path="/worker" element={<RequireAuth roles={["worker"]}><WorkerTasksPage /></RequireAuth>} />
 
         <Route path="/tasks" element={<RequireAuth roles={["admin", "manager", "supervisor"]}><TasksPage /></RequireAuth>} />

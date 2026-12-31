@@ -34,7 +34,7 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
     me.role === "worker"
       ? [{ to: "/worker", label: "Tasks", icon: ClipboardList }]
       : [
-          { to: homeFor(me.role), label: "Dashboard", icon: LayoutDashboard },
+          { to: homeFor(me.role), label: me.role === "supervisor" ? "Review queue" : "Dashboard", icon: LayoutDashboard },
           { to: "/tasks", label: "Tasks", icon: ClipboardList },
         ];
 

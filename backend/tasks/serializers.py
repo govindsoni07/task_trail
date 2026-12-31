@@ -49,6 +49,9 @@ class TaskListSerializer(serializers.ModelSerializer):
     is_overdue = serializers.SerializerMethodField()
     checklist_total = serializers.SerializerMethodField()
     checklist_done = serializers.SerializerMethodField()
+    # The view adds these two. They are null until the worker sends proof.
+    attempt_no = serializers.IntegerField(read_only=True, allow_null=True)
+    submitted_at = serializers.DateTimeField(read_only=True, allow_null=True)
 
     class Meta:
         model = Task
@@ -64,6 +67,8 @@ class TaskListSerializer(serializers.ModelSerializer):
             "prerequisites",
             "checklist_total",
             "checklist_done",
+            "attempt_no",
+            "submitted_at",
         ]
 
     def get_is_overdue(self, task) -> bool:

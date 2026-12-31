@@ -28,3 +28,11 @@ export function formatDeadline(iso: string | null, now = new Date()): string {
   });
   return `${day}, ${time}`;
 }
+
+/** How long ago something happened: "12m", "3h 52m" or "2d 4h". */
+export function formatWaiting(iso: string, now = new Date()): string {
+  const minutes = Math.max(0, Math.floor((now.getTime() - Date.parse(iso)) / 60_000));
+  const hours = Math.floor(minutes / 60);
+  if (hours >= 24) return `${Math.floor(hours / 24)}d ${hours % 24}h`;
+  return hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
+}
