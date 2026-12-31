@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import { Camera, Check, ChevronLeft, Images, Lock, Send } from "lucide-react";
+import { Camera, Check, ChevronLeft, CircleCheck, Images, Lock, Send } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthContext";
 import { AppShell } from "@/components/AppShell";
+import { LastRejection } from "@/components/proof/LastRejection";
 import { Card, Deadline, Notice, PriorityTag, StatusBadge } from "@/components/tasks/TaskBits";
 import { buttonVariants } from "@/components/ui/button";
 import { apiErrors, canReview, canWorkOn, type ChecklistItem, getTask, hasProof, type Task, tickItem, waitingOn } from "@/lib/tasks";
@@ -78,6 +79,17 @@ function TaskDetail({ task }: { task: Task }) {
         </p>
       )}
 
+      {isMine && (task.status === "supervisor_approved" || task.status === "approved") && (
+        <p className="flex items-start gap-3 rounded-xl bg-status-approved/15 p-4 text-sm">
+          <CircleCheck className="mt-0.5 size-4 shrink-0 text-status-approved" />
+          {task.status === "approved"
+            ? "Your work was approved. This task is done."
+            : "Your supervisor approved this. Your manager gives the final approval."}
+        </p>
+      )}
+
+      {isMine && task.attempt_no && (canWorkOn(task.status) || task.status === "escalated") && <LastRejection task={task} />}
+
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-5">
           {task.description && (
@@ -143,7 +155,7 @@ function CaptureLink({ task }: { task: Task }) {
   }
   return (
     <Link to={`/tasks/${task.id}/proof`} className={cn(buttonVariants({ size: "lg" }), "h-12 text-base")}>
-      <Camera /> {task.status === "rejected" ? "Retake proof" : "Capture proof"}
+      <Camera /> {task.attempt_no ? `Retake proof (attempt ${task.attempt_no + 1} of ${task.max_attempts})` : "Capture proof"}
     </Link>
   );
 }
