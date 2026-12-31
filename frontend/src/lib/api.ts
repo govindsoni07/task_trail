@@ -19,6 +19,7 @@ export type Me = {
   email: string;
   role: Role;
   team: { id: number; name: string } | null;
+  supervisor: { id: number; full_name: string } | null;
 };
 
 export const getMe = () => api.get<Me>("/me/").then((res) => res.data);

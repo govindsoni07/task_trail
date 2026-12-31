@@ -55,7 +55,19 @@ def test_me_returns_profile(client, manager):
         "email": "manager@tasktrail.test",
         "role": "manager",
         "team": {"id": manager.team.id, "name": "Field Team A"},
+        "supervisor": None,
     }
+
+
+def test_me_shows_a_worker_their_supervisor(client, db):
+    supervisor = Profile.objects.create(
+        supabase_user_id=uuid.uuid4(), full_name="Priya Sharma", email="sup@tasktrail.test", role="supervisor"
+    )
+    worker = Profile.objects.create(
+        supabase_user_id=uuid.uuid4(), full_name="Amit Kumar", email="w@tasktrail.test", supervisor=supervisor
+    )
+    response = client.get("/api/me/", HTTP_AUTHORIZATION=f"Bearer {make_token(worker.supabase_user_id)}")
+    assert response.json()["supervisor"] == {"id": supervisor.id, "full_name": "Priya Sharma"}
 
 
 def test_me_without_token_is_401(client, db):
