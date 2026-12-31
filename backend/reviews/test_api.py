@@ -8,6 +8,7 @@ from accounts.models import Organization, Profile, Team
 from proofs.models import Submission
 from reviews.models import Review
 from tasks.models import Task
+from tasks.services import add_dependency
 
 Role = Profile.Role
 Status = Task.Status
@@ -115,6 +116,58 @@ def test_a_task_without_a_reviewer_goes_to_the_workers_supervisor(people, submis
     assert review(people["sup"], submission).status_code == 201
 
 
+# The manager's decision
+
+
+def test_manager_gives_the_final_approval(people, submission):
+    review(people["sup"], submission)
+    response = review(people["manager"], submission)
+    assert response.status_code == 201, response.content
+    assert (response.json()["stage"], response.json()["decision"]) == ("manager", "approved")
+    assert statuses(submission) == (Status.APPROVED, "approved")
+    assert submission.task.approved_at is not None
+
+
+def test_only_the_final_approval_opens_the_waiting_task(people, task):
+    waiting = Task.objects.create(title="Test pump", team=task.team, assigned_to=people["worker"])
+    add_dependency(waiting, task)
+    submission = hand_in(task)
+    for who, expected in (("sup", Status.LOCKED), ("manager", Status.OPEN)):
+        review(people[who], submission)
+        waiting.refresh_from_db()
+        assert waiting.status == expected
+
+
+def test_manager_can_reject_what_the_supervisor_approved(people, submission):
+    review(people["sup"], submission)
+    assert review(people["manager"], submission, "rejected", reason="Wrong location").status_code == 201
+    assert statuses(submission) == (Status.REJECTED, "rejected")
+
+
+def test_a_new_attempt_starts_at_the_supervisor_again(people, submission):
+    review(people["sup"], submission)
+    review(people["manager"], submission, "rejected", reason="Wrong location")
+    again = hand_in(submission.task)
+    assert review(people["manager"], again).status_code == 400
+    assert review(people["sup"], again).status_code == 201
+
+
+@pytest.mark.parametrize(
+    ("who", "expected"), [("worker", 403), ("admin", 403), ("sup", 400), ("other_sup", 404), ("other_manager", 404)]
+)
+def test_only_the_teams_manager_gives_the_final_approval(people, submission, who, expected):
+    review(people["sup"], submission)
+    assert review(people[who], submission).status_code == expected
+    assert statuses(submission) == (Status.SUPERVISOR_APPROVED, "in_review")
+
+
+def test_an_approved_task_cannot_be_reviewed_again(people, submission):
+    review(people["sup"], submission)
+    review(people["manager"], submission)
+    assert review(people["manager"], submission, "rejected", reason="Changed my mind").status_code == 400
+    assert statuses(submission) == (Status.APPROVED, "approved")
+
+
 # When it isn't allowed
 
 
@@ -133,9 +186,9 @@ def test_the_decision_must_be_approved_or_rejected(people, submission, decision)
 
 @pytest.mark.parametrize(
     ("who", "expected"),
-    [("worker", 403), ("manager", 403), ("admin", 403), ("other_sup", 404), ("other_manager", 404)],
+    [("worker", 403), ("manager", 400), ("admin", 403), ("other_sup", 404), ("other_manager", 404)],
 )
-def test_only_the_tasks_supervisor_can_review(people, submission, who, expected):
+def test_only_the_tasks_supervisor_can_review_first(people, submission, who, expected):
     assert review(people[who], submission).status_code == expected
     assert statuses(submission) == (Status.SUBMITTED, "in_review")
 

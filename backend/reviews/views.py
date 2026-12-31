@@ -14,8 +14,9 @@ from .services import review_submission
 
 class ReviewView(APIView):
     @extend_schema(
-        summary="Approve or reject photo proof (the task's supervisor)",
-        description="Rejecting needs a reason. Only the latest attempt can be reviewed, and only once.",
+        summary="Approve or reject photo proof (the task's supervisor, then the manager)",
+        description="Rejecting needs a reason. Only the latest attempt can be reviewed, once at each stage. "
+        "The manager's approval is final and opens the tasks that were waiting.",
         request=ReviewWriteSerializer,
         responses={201: ReviewSerializer},
     )
