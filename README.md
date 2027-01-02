@@ -4,7 +4,7 @@
 
 Task Trail is a web app (installable as a Progressive Web App) where managers assign tasks to field workers, and workers prove the work is done with a live photo taken inside the app. Each photo is stamped with GPS location, date and time, and device details. A supervisor reviews the proof first and a manager gives the final approval. Rejected work goes back to the worker with a reason.
 
-> **Status:** In development. Login and roles, tasks, and photo proof with the in-app camera work. The review screens are being built now (see [Roadmap](#roadmap)).
+> **Status:** In development. The home page, registration with team invites, login and roles, tasks, photo proof with the in-app camera, and both review stages work (see [Roadmap](#roadmap)).
 
 ---
 
@@ -34,6 +34,7 @@ Task Trail makes proof of work **genuine**, approvals **structured**, and every 
 ## Features
 
 **Core**
+- Anyone can register a workspace, then invite supervisors and workers with a link
 - Secure login with four roles and team-scoped data
 - Task creation with checklists, priority, deadlines and dependencies (a task unlocks only when the one before it is approved)
 - In-app camera only (no gallery uploads), with GPS, timestamp and device stamp on every photo

@@ -56,7 +56,7 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
   return (
     <div className="min-h-screen md:grid md:grid-cols-[15rem_1fr]">
       <aside className="sticky top-0 hidden h-screen flex-col gap-6 border-r bg-sidebar p-4 md:flex">
-        <Link to="/" className="flex items-center gap-2.5 px-2 text-lg font-semibold">
+        <Link to="/app" className="flex items-center gap-2.5 px-2 text-lg font-semibold">
           <span className="grid size-8 place-items-center rounded-lg bg-primary text-primary-foreground">
             <ShieldCheck className="size-4" />
           </span>
