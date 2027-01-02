@@ -66,11 +66,11 @@ class SupabaseJWTAuthentication(authentication.BaseAuthentication):
             return None
 
         try:
-            profile = Profile.objects.select_related("team").get(
-                supabase_user_id=payload["sub"], is_active=True
-            )
+            profile = Profile.objects.select_related("team").get(supabase_user_id=payload["sub"])
         except Profile.DoesNotExist:
             raise exceptions.AuthenticationFailed("No active profile for this user")
+        if not profile.is_active:
+            raise exceptions.AuthenticationFailed("This account has been turned off.")
 
         return (profile, payload)
 

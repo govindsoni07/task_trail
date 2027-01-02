@@ -17,9 +17,9 @@ def visible_teams(user):
 def visible_profiles(user):
     """People this user may see."""
     if user.role == Role.ADMIN:
-        return Profile.objects.all()
+        return Profile.objects.filter(removed_at=None)
     if user.role == Role.MANAGER:
-        return Profile.objects.filter(team__in=visible_teams(user))
+        return Profile.objects.filter(team__in=visible_teams(user), removed_at=None)
     if user.role == Role.SUPERVISOR:
-        return Profile.objects.filter(Q(pk=user.pk) | Q(supervisor=user))
+        return Profile.objects.filter(Q(pk=user.pk) | Q(supervisor=user, removed_at=None))
     return Profile.objects.filter(pk=user.pk)

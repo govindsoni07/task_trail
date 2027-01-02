@@ -39,10 +39,28 @@ class Profile(models.Model):
         "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="workers"
     )
     is_active = models.BooleanField(default=True)
+    # Set when an admin removes someone. The row stays, so their old photos and reviews still show who did them.
+    removed_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"{self.full_name} ({self.role})"
+
     @property
     def is_authenticated(self):
         return True
+
+
+class AuditEntry(models.Model):
+    """One line in the activity log: who changed what about people, teams and task owners."""
+
+    actor = models.ForeignKey(Profile, null=True, on_delete=models.SET_NULL, related_name="audit_entries")
+    text = models.CharField(max_length=500)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name_plural = "audit entries"
+
+    def __str__(self):
+        return self.text
