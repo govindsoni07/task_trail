@@ -23,6 +23,10 @@ class IsManager(RolePermission):
     allowed_roles = (Role.MANAGER,)
 
 
+class IsAdminOrManager(RolePermission):
+    allowed_roles = (Role.ADMIN, Role.MANAGER)
+
+
 class IsSupervisor(RolePermission):
     allowed_roles = (Role.SUPERVISOR,)
 

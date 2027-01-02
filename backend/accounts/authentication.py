@@ -45,20 +45,25 @@ def decode_supabase_token(token):
     )
 
 
+def _token_payload(request):
+    """What the request's login token says, or None if there is no token."""
+    header = authentication.get_authorization_header(request).decode()
+    if not header.startswith("Bearer "):
+        return None
+    try:
+        return decode_supabase_token(header.removeprefix("Bearer ").strip())
+    except jwt.PyJWTError as error:
+        logger.warning("Login token rejected: %s", error)
+        raise exceptions.AuthenticationFailed("Invalid or expired token")
+
+
 class SupabaseJWTAuthentication(authentication.BaseAuthentication):
     """Reads 'Authorization: Bearer <token>', verifies it, and returns the matching Profile."""
 
     def authenticate(self, request):
-        header = authentication.get_authorization_header(request).decode()
-        if not header.startswith("Bearer "):
+        payload = _token_payload(request)
+        if payload is None:
             return None
-
-        token = header.removeprefix("Bearer ").strip()
-        try:
-            payload = decode_supabase_token(token)
-        except jwt.PyJWTError as error:
-            logger.warning("Login token rejected: %s", error)
-            raise exceptions.AuthenticationFailed("Invalid or expired token")
 
         try:
             profile = Profile.objects.select_related("team").get(
@@ -71,6 +76,29 @@ class SupabaseJWTAuthentication(authentication.BaseAuthentication):
 
     def authenticate_header(self, request):
         return "Bearer"
+
+
+class NewUser:
+    """Someone who has a Supabase login but no profile yet. They can only register."""
+
+    is_authenticated = True
+    role = None
+
+
+class NewUserAuthentication(SupabaseJWTAuthentication):
+    """For the register page only: accepts a valid login token that has no Profile yet."""
+
+    def authenticate(self, request):
+        payload = _token_payload(request)
+        return None if payload is None else (NewUser(), payload)
+
+
+class NewUserScheme(OpenApiAuthenticationExtension):
+    target_class = "accounts.authentication.NewUserAuthentication"
+    name = "SupabaseLoginOnly"
+
+    def get_security_definition(self, auto_schema):
+        return {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"}
 
 
 class SupabaseJWTScheme(OpenApiAuthenticationExtension):
