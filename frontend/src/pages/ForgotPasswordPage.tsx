@@ -1,9 +1,10 @@
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router-dom";
 
-import { CenteredCard } from "@/components/CenteredCard";
+import { AuthLayout } from "@/components/AuthLayout";
 import { TextField } from "@/components/TextField";
 import { Button } from "@/components/ui/button";
+import { isEmail } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 
 export default function ForgotPasswordPage() {
@@ -25,11 +26,16 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <CenteredCard title="Reset your password">
+    <AuthLayout
+      title="Reset your password"
+      intro={sent ? undefined : "We'll email you a link to choose a new one."}
+      words={["IT", "HAPPENS."]}
+      done={[isEmail(email), sent]}
+    >
       {sent ? (
-        <p className="text-sm">If an account exists for {email}, we've emailed a link to reset the password.</p>
+        <p>If an account exists for {email}, we've emailed a link to reset the password.</p>
       ) : (
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
           <TextField
             id="email"
             label="Email"
@@ -44,7 +50,7 @@ export default function ForgotPasswordPage() {
               {error}
             </p>
           )}
-          <Button type="submit" disabled={submitting}>
+          <Button type="submit" className="h-12 rounded-xl text-base" disabled={submitting}>
             {submitting ? "Sending…" : "Send reset link"}
           </Button>
         </form>
@@ -52,6 +58,6 @@ export default function ForgotPasswordPage() {
       <Link to="/login" className="text-sm underline underline-offset-4">
         Back to login
       </Link>
-    </CenteredCard>
+    </AuthLayout>
   );
 }

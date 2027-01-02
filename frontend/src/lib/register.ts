@@ -1,6 +1,6 @@
 import { api, type Me } from "./api";
 
-export type Invite = { team: string; role: "supervisor" | "worker"; supervisor: string | null };
+export type Invite = { team: string; role: "manager" | "supervisor" | "worker"; supervisor: string | null };
 export type Registration = { full_name: string; workspace: string; invite: string };
 export type NewInvite = { team: number; role: Invite["role"]; supervisor: number | null };
 

@@ -2,6 +2,9 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import { RequireAuth, RoleRedirect } from "@/auth/RequireAuth";
+import ActivityPage from "@/pages/admin/ActivityPage";
+import PeoplePage from "@/pages/admin/PeoplePage";
+import TeamsPage from "@/pages/admin/TeamsPage";
 import DashboardPage from "@/pages/DashboardPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import LoginPage from "@/pages/LoginPage";
@@ -31,6 +34,9 @@ export default function App() {
 
         <Route path="/app" element={<RequireAuth><RoleRedirect /></RequireAuth>} />
         <Route path="/admin" element={<RequireAuth roles={["admin"]}><DashboardPage title="Admin" /></RequireAuth>} />
+        <Route path="/admin/people" element={<RequireAuth roles={["admin"]}><PeoplePage /></RequireAuth>} />
+        <Route path="/admin/teams" element={<RequireAuth roles={["admin"]}><TeamsPage /></RequireAuth>} />
+        <Route path="/admin/activity" element={<RequireAuth roles={["admin"]}><ActivityPage /></RequireAuth>} />
         <Route path="/manager" element={<RequireAuth roles={["manager"]}><DashboardPage title="Manager dashboard" /></RequireAuth>} />
         <Route path="/supervisor" element={<RequireAuth roles={["supervisor"]}><ReviewQueuePage /></RequireAuth>} />
         <Route path="/worker" element={<RequireAuth roles={["worker"]}><WorkerTasksPage /></RequireAuth>} />

@@ -3,9 +3,10 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthContext";
 import { homeFor } from "@/auth/roles";
-import { CenteredCard } from "@/components/CenteredCard";
+import { AuthLayout } from "@/components/AuthLayout";
 import { TextField } from "@/components/TextField";
 import { Button } from "@/components/ui/button";
+import { isEmail } from "@/lib/format";
 import { supabase } from "@/lib/supabase";
 
 export default function LoginPage() {
@@ -34,8 +35,13 @@ export default function LoginPage() {
   }
 
   return (
-    <CenteredCard title="Log in to Task Trail">
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <AuthLayout
+      title="Welcome back"
+      intro="Log in to see what's waiting for you."
+      words={["BACK", "TO", "WORK."]}
+      done={[isEmail(email), password !== ""]}
+    >
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <TextField
           id="email"
           label="Email"
@@ -59,7 +65,7 @@ export default function LoginPage() {
             {error}
           </p>
         )}
-        <Button type="submit" disabled={submitting}>
+        <Button type="submit" className="h-12 rounded-xl text-base" disabled={submitting}>
           {submitting ? "Logging in…" : "Log in"}
         </Button>
       </form>
@@ -71,6 +77,6 @@ export default function LoginPage() {
           Forgot password?
         </Link>
       </div>
-    </CenteredCard>
+    </AuthLayout>
   );
 }

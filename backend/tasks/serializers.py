@@ -3,6 +3,7 @@ from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
 
+from accounts.audit import record
 from accounts.models import Profile
 from accounts.scoping import visible_profiles
 from accounts.serializers import TeamSummarySerializer
@@ -149,6 +150,9 @@ class TaskWriteSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("This worker isn't in a team yet.")
         if self.instance and worker.team_id != self.instance.team_id:
             raise serializers.ValidationError("Pick a worker from the task's own team.")
+        handed_in = (Status.SUBMITTED, Status.SUPERVISOR_APPROVED, Status.APPROVED)
+        if self.instance and self.instance.status in handed_in and worker.pk != self.instance.assigned_to_id:
+            raise serializers.ValidationError("This work has been handed in, so its worker can't change.")
         return worker
 
     def validate_checklist(self, items):
@@ -184,6 +188,8 @@ class TaskWriteSerializer(serializers.ModelSerializer):
         worker = validated_data.get("assigned_to")
         if worker and worker.pk != task.assigned_to_id:
             task.reviewer = worker.supervisor  # the new worker's supervisor reviews it
+            before = task.assigned_to.full_name if task.assigned_to else "nobody"
+            record(self.context["request"].user, f"Gave “{task.title}” to {worker.full_name}, was {before}")
         task = super().update(task, validated_data)
         if checklist is not None:
             self._save_checklist(task, checklist)

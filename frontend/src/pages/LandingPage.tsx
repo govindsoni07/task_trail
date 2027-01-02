@@ -1,4 +1,3 @@
-import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource-variable/martian-mono";
 import { ShieldCheck } from "lucide-react";
 import { type RefObject, useEffect, useRef, useState } from "react";

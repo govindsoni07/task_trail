@@ -2,6 +2,7 @@ import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthContext";
+import { AuthLayout } from "@/components/AuthLayout";
 import { CenteredCard } from "@/components/CenteredCard";
 import { TextField } from "@/components/TextField";
 import { Button } from "@/components/ui/button";
@@ -20,12 +21,12 @@ export default function ResetPasswordPage() {
 
   if (!session) {
     return (
-      <CenteredCard title="Link expired">
-        <p className="text-sm">This reset link is invalid or has expired.</p>
+      <AuthLayout title="Link expired" words={["TOO", "LATE."]}>
+        <p>This reset link is invalid or has expired.</p>
         <Link to="/forgot-password" className="text-sm underline underline-offset-4">
           Send a new link
         </Link>
-      </CenteredCard>
+      </AuthLayout>
     );
   }
 
@@ -42,11 +43,16 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <CenteredCard title="Choose a new password">
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <AuthLayout
+      title="Choose a new password"
+      words={["FRESH", "START."]}
+      done={[password.length >= 8, confirm !== "" && confirm === password]}
+    >
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <TextField
           id="password"
           label="New password"
+          hint="8 or more characters."
           type="password"
           autoComplete="new-password"
           required
@@ -67,10 +73,10 @@ export default function ResetPasswordPage() {
             {error}
           </p>
         )}
-        <Button type="submit" disabled={submitting}>
+        <Button type="submit" className="h-12 rounded-xl text-base" disabled={submitting}>
           {submitting ? "Saving…" : "Save password"}
         </Button>
       </form>
-    </CenteredCard>
+    </AuthLayout>
   );
 }

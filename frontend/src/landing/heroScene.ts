@@ -21,8 +21,9 @@ const DISTANCE = 20;
 const FOV = 30;
 
 /** Where each object floats, as a fraction of the screen from the middle, its size and its tilt. */
-type Place = { x: number; y: number; z: number; size: number; tilt: [number, number, number] };
-const WIDE: Record<ObjectName, Place> = {
+export type Place = { x: number; y: number; z: number; size: number; tilt: [number, number, number] };
+type Places = Partial<Record<ObjectName, Place>>;
+const WIDE: Places = {
   tap: { x: 0.06, y: 0.36, z: 1, size: 0.92, tilt: [0.15, 0.5, 0.12] },
   bucket: { x: -0.53, y: 0, z: 2, size: 0.84, tilt: [0.3, 0.4, -0.35] },
   bulb: { x: 0.74, y: 0.5, z: 0, size: 0.84, tilt: [0.2, 0, -0.45] },
@@ -31,7 +32,7 @@ const WIDE: Record<ObjectName, Place> = {
   plunger: { x: 0.91, y: -0.3, z: 0, size: 0.86, tilt: [0.1, 0, -0.6] },
   roller: { x: -0.16, y: -0.34, z: 0.5, size: 0.9, tilt: [0.15, -0.5, 0.5] },
 };
-const TALL: Record<ObjectName, Place> = {
+const TALL: Places = {
   tap: { x: 0.52, y: 0.6, z: 0, size: 0.72, tilt: [0.15, 0.5, 0.12] },
   bucket: { x: -0.5, y: 0.28, z: 1, size: 0.72, tilt: [0.3, 0.4, -0.35] },
   bulb: { x: 0.72, y: 0.24, z: 0, size: 0.62, tilt: [0.2, 0, -0.45] },
@@ -58,9 +59,11 @@ export class HeroScene {
   private width = 1;
   private height = 1;
   private paper = new Color("#e9ebff");
+  private places?: Places;
 
-  /** Throws if this browser can't do WebGL. */
-  constructor(canvas: HTMLCanvasElement) {
+  /** Throws if this browser can't do WebGL. Without `places` it uses the home page's own layout. */
+  constructor(canvas: HTMLCanvasElement, places?: Places) {
+    this.places = places;
     this.canvas = canvas;
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.renderer.toneMapping = NeutralToneMapping;
@@ -69,7 +72,7 @@ export class HeroScene {
     pmrem.dispose();
     this.camera.position.z = DISTANCE;
 
-    this.items = (Object.keys(OBJECTS) as ObjectName[]).map((name) => {
+    this.items = (Object.keys(places ?? OBJECTS) as ObjectName[]).map((name) => {
       const group = OBJECTS[name]();
       const meshes: Item["meshes"] = [];
       group.traverse((o) => {
@@ -91,14 +94,14 @@ export class HeroScene {
 
   /** `mouse` is -1 to 1 from the middle, `scroll` is 0 to 1 as the hero leaves the screen. */
   update(time: number, delta: number, mouse: { x: number; y: number }, scroll: number) {
-    const places = this.width > this.height ? WIDE : TALL;
+    const places = this.places ?? (this.width > this.height ? WIDE : TALL);
     const halfHeight = Math.tan(MathUtils.degToRad(FOV / 2)) * DISTANCE;
     const halfWidth = halfHeight * (this.width / this.height);
     const scale = Math.min(1, halfWidth / 7 + 0.25);
     const at = new Vector3();
 
     this.items.forEach((item, i) => {
-      const place = places[item.name];
+      const place = places[item.name]!;
       const depth = (place.z + 3) / 5; // nearer things move more
       const drift = Math.sin(time * 0.7 + i * 1.9) * 0.14;
       item.pop = MathUtils.damp(item.pop, 0, 4, delta);
@@ -167,6 +170,14 @@ export class HeroScene {
     const item = this.items.find((i) => i.name === name)!;
     item.proven = true;
     item.pop = 1;
+  }
+
+  /** Makes the first `count` objects real and the rest plain again. */
+  proveFirst(count: number) {
+    this.items.forEach((item, i) => {
+      if (i < count && !item.proven) this.prove(item.name);
+      else if (i >= count) item.proven = false;
+    });
   }
 
   get provenCount() {

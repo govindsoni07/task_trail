@@ -37,7 +37,6 @@
 }
 
 /* Big letters */
-.lp-fit,
 .lp-excuses li,
 .lp-questions h3,
 .lp-beats h3,
@@ -111,44 +110,8 @@
   background: var(--orange);
   color: #fff;
 }
-.lp-fit {
-  flex: 1;
-  min-height: 0;
-  margin: 0 var(--gutter);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: clamp(8px, 1.1vw, 20px);
-  opacity: 0;
-}
-.lp-fit[data-ready] {
-  opacity: 1;
-}
-.lp-line {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  flex: none;
-  line-height: 0.7;
-}
 .lp-hero .lp-line:last-child {
   z-index: 3; /* the objects float in front of the first lines and behind the last one */
-}
-.lp-line span {
-  flex: none;
-  display: block;
-  white-space: nowrap;
-}
-.lp-fit[data-ready] .lp-line span {
-  animation: lp-rise 0.9s var(--glide) backwards;
-  animation-delay: calc(var(--i) * 35ms);
-}
-@keyframes lp-rise {
-  from {
-    transform: translateY(60%) scaleY(0.2);
-    opacity: 0;
-  }
 }
 .lp-scene {
   position: absolute;

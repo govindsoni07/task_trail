@@ -4,13 +4,17 @@ import { useState } from "react";
 
 import { Card, inputClass } from "@/components/tasks/TaskBits";
 import { Button } from "@/components/ui/button";
-import { createInvite, inviteLink } from "@/lib/register";
+import { createInvite, type Invite, inviteLink } from "@/lib/register";
 import { apiErrors, listSupervisors } from "@/lib/tasks";
 
-/** A manager makes a link here and sends it to someone, who then registers straight into the team. */
-export function InvitePeople({ team }: { team: { id: number; name: string } }) {
+type Props = { teams: { id: number; name: string }[]; canInviteManagers?: boolean };
+
+/** Makes a link to send to someone, who then registers straight into the team. */
+export function InvitePeople({ teams, canInviteManagers = false }: Props) {
+  const [teamId, setTeamId] = useState(teams[0].id);
+  const team = teams.find((t) => t.id === teamId) ?? teams[0];
   const supervisors = useQuery({ queryKey: ["users", "supervisors", team.id], queryFn: () => listSupervisors(team.id) });
-  const [role, setRole] = useState<"supervisor" | "worker">("supervisor");
+  const [role, setRole] = useState<Invite["role"]>("supervisor");
   const [supervisorId, setSupervisorId] = useState("");
   const [copied, setCopied] = useState(false);
 
@@ -45,19 +49,41 @@ export function InvitePeople({ team }: { team: { id: number; name: string } }) {
           invite.mutate();
         }}
       >
-        <label className="flex flex-1 flex-col gap-1.5 text-sm">
+        {teams.length > 1 && (
+          <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm">
+            Team
+            <select
+              className={inputClass}
+              value={team.id}
+              onChange={(e) =>
+                change(() => {
+                  setTeamId(Number(e.target.value));
+                  setSupervisorId("");
+                })
+              }
+            >
+              {teams.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm">
           They will be a
           <select
             className={inputClass}
             value={role}
             onChange={(e) => change(() => setRole(e.target.value as typeof role))}
           >
+            {canInviteManagers && <option value="manager">Manager, who assigns the work</option>}
             <option value="supervisor">Supervisor, who checks the work</option>
             <option value="worker">Worker, who does the work</option>
           </select>
         </label>
         {role === "worker" && !noSupervisors && (
-          <label className="flex flex-1 flex-col gap-1.5 text-sm">
+          <label className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm">
             Who reviews their work
             <select
               className={inputClass}

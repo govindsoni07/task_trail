@@ -1,5 +1,7 @@
 import { type CSSProperties, type RefObject, useEffect, useRef } from "react";
 
+import "@fontsource-variable/archivo/wdth.css";
+import "./fit.css";
 import { shareWidth } from "./shareWidth";
 
 const NARROW = 62; // the narrowest and widest the font goes, in percent

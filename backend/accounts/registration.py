@@ -62,7 +62,7 @@ def register(user_id, email, full_name, workspace="", invite=""):
         )
     except IntegrityError as error:
         raise ValidationError("This email is already used by another account.") from error
-    if not invite:
+    if role == Role.MANAGER and team.manager_id is None:
         team.manager = profile
         team.save(update_fields=["manager"])
     return profile
