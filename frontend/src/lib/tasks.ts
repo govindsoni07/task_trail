@@ -73,6 +73,7 @@ export type UserRow = Person & {
   role: string;
   team: { id: number; name: string } | null;
   supervisor: number | null;
+  is_active: boolean;
 };
 
 export type NewTask = {
@@ -156,6 +157,8 @@ export const listTasks = (query: TaskQuery) =>
 export const getTask = (id: string) => api.get<Task>(`/tasks/${id}/`).then((r) => r.data);
 export const getTaskSummary = () => api.get<TaskSummary>("/tasks/summary/").then((r) => r.data);
 export const createTask = (task: NewTask) => api.post<Task>("/tasks/", task).then((r) => r.data);
+export const reassignTask = (id: number, assigned_to: number) =>
+  api.patch<Task>(`/tasks/${id}/`, { assigned_to }).then((r) => r.data);
 export const tickItem = (taskId: number, itemId: number, is_done: boolean) =>
   api.patch<ChecklistItem>(`/tasks/${taskId}/checklist/${itemId}/`, { is_done }).then((r) => r.data);
 export const listSupervisors = (team: number) =>

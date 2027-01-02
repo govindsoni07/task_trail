@@ -1,4 +1,4 @@
-import { ClipboardList, LayoutDashboard, LogOut, Moon, ShieldCheck, Sun, UserRound } from "lucide-react";
+import { Building2, ClipboardList, History, LayoutDashboard, LogOut, Moon, ShieldCheck, Sun, UserRound, Users } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 
@@ -31,12 +31,18 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
   if (!me) return null;
 
   const profile = { to: "/profile", label: "Profile", icon: UserRound };
+  const adminPages = [
+    { to: "/admin/people", label: "People", icon: Users },
+    { to: "/admin/teams", label: "Teams", icon: Building2 },
+    { to: "/admin/activity", label: "Activity", icon: History },
+  ];
   const nav =
     me.role === "worker"
       ? [{ to: "/worker", label: "Tasks", icon: ClipboardList }, profile]
       : [
           { to: homeFor(me.role), label: me.role === "supervisor" ? "Review queue" : "Dashboard", icon: LayoutDashboard },
           { to: "/tasks", label: "Tasks", icon: ClipboardList },
+          ...(me.role === "admin" ? adminPages : []),
           profile,
         ];
 
@@ -47,7 +53,7 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
 
   const links = (className: string, activeClassName: string) =>
     nav.map(({ to, label, icon: Icon }) => (
-      <NavLink key={to} to={to} className={({ isActive }) => cn(className, isActive && activeClassName)}>
+      <NavLink key={to} to={to} end={to === "/admin"} className={({ isActive }) => cn(className, isActive && activeClassName)}>
         <Icon className="size-5" />
         {label}
       </NavLink>
@@ -102,7 +108,7 @@ export function AppShell({ title, subtitle, children }: { title: string; subtitl
         aria-label="Main"
       >
         {links(
-          "flex min-w-20 flex-col items-center gap-1 rounded-lg px-3 py-1 text-xs text-muted-foreground",
+          "flex min-w-0 flex-1 flex-col items-center gap-1 rounded-lg py-1 text-[0.6875rem] text-muted-foreground sm:text-xs",
           "text-sidebar-accent-foreground",
         )}
       </nav>

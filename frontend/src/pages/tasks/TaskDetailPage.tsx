@@ -6,6 +6,7 @@ import { Link, useParams } from "react-router-dom";
 import { useAuth } from "@/auth/AuthContext";
 import { AppShell } from "@/components/AppShell";
 import { LastRejection } from "@/components/proof/LastRejection";
+import { ReassignTask } from "@/components/tasks/ReassignTask";
 import { Card, Deadline, Notice, PriorityTag, StatusBadge } from "@/components/tasks/TaskBits";
 import { buttonVariants } from "@/components/ui/button";
 import { apiErrors, canReview, canWorkOn, type ChecklistItem, getTask, hasProof, type Task, tickItem, waitingOn } from "@/lib/tasks";
@@ -46,8 +47,11 @@ function TaskDetail({ task }: { task: Task }) {
   const waiting = waitingOn(task);
   const isMine = me?.id === task.assigned_to?.id;
   const canTick = isMine && canWorkOn(task.status);
+  const canReassign =
+    (me?.role === "manager" || me?.role === "admin") &&
+    (canWorkOn(task.status) || task.status === "locked" || task.status === "escalated");
   const details: [string, string][] = [
-    ["Assigned to", task.assigned_to?.full_name ?? "Unassigned"],
+    ...(canReassign ? [] : [["Assigned to", task.assigned_to?.full_name ?? "Unassigned"] as [string, string]]),
     ["Supervisor", task.reviewer?.full_name ?? "None"],
     ["Created by", task.created_by?.full_name ?? "Unknown"],
     ["Team", task.team.name],
@@ -107,6 +111,12 @@ function TaskDetail({ task }: { task: Task }) {
         </div>
         <div className="flex flex-col gap-5">
           <Card title="Details">
+            {canReassign && (
+              <div className="flex flex-col gap-1.5 text-sm">
+                <span className="text-muted-foreground">Assigned to</span>
+                <ReassignTask task={task} />
+              </div>
+            )}
             <dl className="flex flex-col gap-3 text-sm">
               <div className="flex justify-between gap-4">
                 <dt className="text-muted-foreground">Deadline</dt>

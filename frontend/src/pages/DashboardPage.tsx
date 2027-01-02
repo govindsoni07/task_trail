@@ -41,7 +41,7 @@ export default function DashboardPage({ title }: { title: string }) {
       ) : (
         <Notice>Loading the task counts…</Notice>
       )}
-      {me?.role === "manager" && me.team && <InvitePeople team={me.team} />}
+      {me?.role === "manager" && me.team && <InvitePeople teams={[me.team]} />}
     </AppShell>
   );
 }

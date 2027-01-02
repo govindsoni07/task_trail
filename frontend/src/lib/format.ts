@@ -36,3 +36,6 @@ export function formatWaiting(iso: string, now = new Date()): string {
   if (hours >= 24) return `${Math.floor(hours / 24)}d ${hours % 24}h`;
   return hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`;
 }
+
+/** Good enough to know that someone finished typing their email. */
+export const isEmail = (text: string) => /^\S+@\S+\.\S+$/.test(text.trim());
