@@ -158,5 +158,7 @@ export const getTaskSummary = () => api.get<TaskSummary>("/tasks/summary/").then
 export const createTask = (task: NewTask) => api.post<Task>("/tasks/", task).then((r) => r.data);
 export const tickItem = (taskId: number, itemId: number, is_done: boolean) =>
   api.patch<ChecklistItem>(`/tasks/${taskId}/checklist/${itemId}/`, { is_done }).then((r) => r.data);
+export const listSupervisors = (team: number) =>
+  api.get<UserRow[]>("/users/", { params: { role: "supervisor", team, is_active: true } }).then((r) => r.data);
 export const listWorkers = () =>
   api.get<UserRow[]>("/users/", { params: { role: "worker", is_active: true } }).then((r) => r.data);

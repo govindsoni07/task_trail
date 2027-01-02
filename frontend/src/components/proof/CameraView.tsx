@@ -87,7 +87,9 @@ export function CameraView({ title, gps, device, onPhoto, onClose }: CameraViewP
           <StampLine icon={<Smartphone />}>{device}</StampLine>
         </ul>
         <div className="mx-auto grid w-full max-w-md grid-cols-3 items-center">
-          <span />
+          <span className="text-xs text-white/80" aria-live="polite">
+            {ready || problem ? "" : !track || !playing ? "Allow the camera to take a photo." : "Allow location to take a photo."}
+          </span>
           <button
             type="button"
             aria-label="Take photo"

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
 import { RequireAuth, RoleRedirect } from "@/auth/RequireAuth";
@@ -5,6 +6,7 @@ import DashboardPage from "@/pages/DashboardPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import LoginPage from "@/pages/LoginPage";
 import ProfilePage from "@/pages/ProfilePage";
+import RegisterPage from "@/pages/RegisterPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import NewTaskPage from "@/pages/tasks/NewTaskPage";
 import ProofPage from "@/pages/tasks/ProofPage";
@@ -14,15 +16,20 @@ import TaskDetailPage from "@/pages/tasks/TaskDetailPage";
 import TasksPage from "@/pages/tasks/TasksPage";
 import WorkerTasksPage from "@/pages/tasks/WorkerTasksPage";
 
+// The home page has its own fonts and 3D scene, so people inside the app never download them.
+const LandingPage = lazy(() => import("@/pages/LandingPage"));
+
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/" element={<Suspense fallback={null}><LandingPage /></Suspense>} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path="/register" element={<RegisterPage />} />
 
-        <Route path="/" element={<RequireAuth><RoleRedirect /></RequireAuth>} />
+        <Route path="/app" element={<RequireAuth><RoleRedirect /></RequireAuth>} />
         <Route path="/admin" element={<RequireAuth roles={["admin"]}><DashboardPage title="Admin" /></RequireAuth>} />
         <Route path="/manager" element={<RequireAuth roles={["manager"]}><DashboardPage title="Manager dashboard" /></RequireAuth>} />
         <Route path="/supervisor" element={<RequireAuth roles={["supervisor"]}><ReviewQueuePage /></RequireAuth>} />

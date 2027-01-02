@@ -16,14 +16,17 @@ export function RequireAuth({ roles, children }: { roles?: Role[]; children: Rea
 
   if (!session) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
 
+  // They have a login but never finished registering.
+  const denied = isAxiosError(error) && error.response?.status === 401 ? error.response : undefined;
+  if (denied?.data?.detail === "No active profile for this user") return <Navigate to="/register" replace />;
+
   if (error || !me) {
-    const noProfile = isAxiosError(error) && error.response?.status === 401;
     return (
-      <CenteredCard title={noProfile ? "Account not set up" : "Can't reach the server"}>
+      <CenteredCard title={denied ? "Your login has expired" : "Can't reach the server"}>
         <p className="text-sm text-muted-foreground">
-          {noProfile
-            ? "You logged in, but no Task Trail profile is linked to this account. Ask an admin to set it up."
-            : "The Task Trail API isn't responding. Check that the backend is running, then try again."}
+          {denied
+            ? "Log out, then log in again."
+            : "The Task Trail API isn't responding. Check that the backend is running, then reload this page."}
         </p>
         <Button variant="outline" onClick={signOut}>
           Log out
@@ -37,7 +40,7 @@ export function RequireAuth({ roles, children }: { roles?: Role[]; children: Rea
   return children;
 }
 
-/** "/" sends each user to their role's home page. */
+/** "/app" sends each user to their role's home page. */
 export function RoleRedirect() {
   const { me } = useAuth();
   return <Navigate to={homeFor(me?.role)} replace />;

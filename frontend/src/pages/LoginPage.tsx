@@ -30,7 +30,7 @@ export default function LoginPage() {
       return;
     }
     const from = (location.state as { from?: string } | null)?.from;
-    navigate(from ?? "/", { replace: true });
+    navigate(from ?? "/app", { replace: true });
   }
 
   return (
@@ -63,9 +63,14 @@ export default function LoginPage() {
           {submitting ? "Logging in…" : "Log in"}
         </Button>
       </form>
-      <Link to="/forgot-password" className="text-sm underline underline-offset-4">
-        Forgot password?
-      </Link>
+      <div className="flex justify-between gap-4 text-sm">
+        <Link to="/register" className="underline underline-offset-4">
+          Create an account
+        </Link>
+        <Link to="/forgot-password" className="underline underline-offset-4">
+          Forgot password?
+        </Link>
+      </div>
     </CenteredCard>
   );
 }
