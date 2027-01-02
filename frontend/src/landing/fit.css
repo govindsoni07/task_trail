@@ -1,0 +1,44 @@
+/* FitText: lines of huge letters that fill their box from edge to edge. */
+.lp-fit {
+  font-family: "Archivo Variable", "Arial Black", sans-serif;
+  font-weight: 900;
+  flex: 1;
+  min-height: 0;
+  margin: 0 var(--gutter, clamp(16px, 2.2vw, 40px));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(8px, 1.1vw, 20px);
+  opacity: 0;
+}
+.lp-fit[data-ready] {
+  opacity: 1;
+}
+.lp-line {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  flex: none;
+  line-height: 0.7;
+}
+.lp-line span {
+  flex: none;
+  display: block;
+  white-space: nowrap;
+}
+.lp-fit[data-ready] .lp-line span {
+  animation: lp-rise 0.9s var(--glide, cubic-bezier(0.2, 0.8, 0.2, 1)) backwards;
+  animation-delay: calc(var(--i) * 35ms);
+}
+@keyframes lp-rise {
+  from {
+    transform: translateY(60%) scaleY(0.2);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-fit .lp-line span {
+    animation: none !important;
+  }
+}

@@ -4,9 +4,11 @@ import { Link, Navigate, useSearchParams } from "react-router-dom";
 
 import { useAuth } from "@/auth/AuthContext";
 import { homeFor } from "@/auth/roles";
+import { AuthLayout } from "@/components/AuthLayout";
 import { CenteredCard } from "@/components/CenteredCard";
 import { TextField } from "@/components/TextField";
 import { Button } from "@/components/ui/button";
+import { isEmail } from "@/lib/format";
 import { getInvite, register } from "@/lib/register";
 import { supabase } from "@/lib/supabase";
 import { apiErrors } from "@/lib/tasks";
@@ -76,21 +78,21 @@ function RegisterForm({ onStart }: { onStart: () => void }) {
 
   if (checkEmail) {
     return (
-      <CenteredCard title="Check your email">
-        <p className="text-sm text-muted-foreground">
+      <AuthLayout title="Check your email" words={["ALMOST", "THERE."]} done={[true, true, true, false]}>
+        <p className="text-muted-foreground">
           We sent a link to <strong className="text-foreground">{email}</strong>. Open it to finish creating your account.
         </p>
         <Link to="/login" className="text-sm underline underline-offset-4">
           Back to log in
         </Link>
-      </CenteredCard>
+      </AuthLayout>
     );
   }
 
   if (code && invite.isPending) return <CenteredCard title="Opening your invite…" />;
   if (code && invite.isError) {
     return (
-      <CenteredCard title="This invite didn't work">
+      <AuthLayout title="This invite didn't work" words={["ASK", "AGAIN."]}>
         <p className="text-sm text-muted-foreground">{apiErrors(invite.error).form}</p>
         {session ? (
           <Button variant="outline" onClick={signOut}>
@@ -101,18 +103,26 @@ function RegisterForm({ onStart }: { onStart: () => void }) {
             Log in
           </Link>
         )}
-      </CenteredCard>
+      </AuthLayout>
     );
   }
 
   return (
-    <CenteredCard title={invite.data ? `Join ${invite.data.team}` : session ? "Finish setting up" : "Create your account"}>
-      <p className="text-sm text-muted-foreground">
-        {invite.data
+    <AuthLayout
+      title={invite.data ? `Join ${invite.data.team}` : session ? "Finish setting up" : "Create your account"}
+      intro={
+        invite.data
           ? `You're joining as a ${invite.data.role}.${invite.data.supervisor ? ` ${invite.data.supervisor} will review your work.` : ""}`
-          : "You'll be the manager of a new workspace. Invite your team once you're in."}
-      </p>
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          : "You'll be the manager of a new workspace. Invite your team once you're in."
+      }
+      words={invite.data ? ["YOU'RE", "ON THE", "TEAM."] : ["START", "WITH", "PROOF."]}
+      done={[
+        fullName.trim() !== "",
+        ...(code ? [] : [workspace.trim() !== ""]),
+        ...(session ? [] : [isEmail(email), password.length >= 8]),
+      ]}
+    >
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         <TextField
           id="full_name"
           label="Your name"
@@ -146,7 +156,8 @@ function RegisterForm({ onStart }: { onStart: () => void }) {
             />
             <TextField
               id="password"
-              label="Password (8 or more characters)"
+              label="Password"
+              hint="8 or more characters."
               type="password"
               autoComplete="new-password"
               required
@@ -160,7 +171,7 @@ function RegisterForm({ onStart }: { onStart: () => void }) {
             {message}
           </p>
         ))}
-        <Button type="submit" disabled={submit.isPending}>
+        <Button type="submit" className="h-12 rounded-xl text-base" disabled={submit.isPending}>
           {submit.isPending ? "Setting up…" : session ? "Finish" : "Create account"}
         </Button>
       </form>
@@ -176,7 +187,7 @@ function RegisterForm({ onStart }: { onStart: () => void }) {
           </Link>
         </p>
       )}
-    </CenteredCard>
+    </AuthLayout>
   );
 }
 
